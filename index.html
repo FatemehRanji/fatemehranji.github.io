@@ -393,23 +393,70 @@
                     </div>
                 </div>
 
-                <!--
-                    Future Workshop Certificates Section (kept hidden until certificate images are added).
-                    To enable later:
-                    1. Remove the `hidden` attribute on #certificates-section.
-                    2. Add <figure class="certificate-card"> items inside .certificates-grid.
-                -->
-                <div class="certificates-block" id="certificates-section" hidden>
+                <!-- Workshop Certificates -->
+                <div class="certificates-block" id="certificates-section">
                     <h3 class="subsection-title">Workshop Certificates</h3>
                     <div class="certificates-grid" id="certificates-grid">
-                        <!-- Future certificate cards:
                         <figure class="certificate-card">
-                            <button type="button" class="certificate-trigger" data-cert-src="certificates/example.jpg" data-cert-title="Workshop Title">
-                                <img src="certificates/example.jpg" alt="Workshop certificate" loading="lazy">
+                            <button
+                                type="button"
+                                class="certificate-trigger"
+                                data-cert-src="certificates/photo_1_2026-12-07_22-41-41.jpg"
+                                data-cert-alt="Certificate for Clinical Interviewing in Psychiatry and Psychology"
+                                aria-label="View Clinical Interviewing certificate">
+                                <img
+                                    src="certificates/photo_1_2026-12-07_22-41-41.jpg"
+                                    alt="Certificate for Clinical Interviewing in Psychiatry and Psychology"
+                                    width="1807"
+                                    height="2560"
+                                    loading="lazy">
                             </button>
-                            <figcaption>Workshop Title</figcaption>
                         </figure>
-                        -->
+                        <figure class="certificate-card">
+                            <button
+                                type="button"
+                                class="certificate-trigger"
+                                data-cert-src="certificates/photo_2_2026-12-07_22-41-41.jpg"
+                                data-cert-alt="Certificate for Assessment and Treatment of Sexual Disorders"
+                                aria-label="View Sexual Disorders workshop certificate">
+                                <img
+                                    src="certificates/photo_2_2026-12-07_22-41-41.jpg"
+                                    alt="Certificate for Assessment and Treatment of Sexual Disorders"
+                                    width="1763"
+                                    height="2560"
+                                    loading="lazy">
+                            </button>
+                        </figure>
+                        <figure class="certificate-card">
+                            <button
+                                type="button"
+                                class="certificate-trigger"
+                                data-cert-src="certificates/photo_3_2026-12-07_22-41-41.jpg"
+                                data-cert-alt="Certificate for Principles of Diagnostic Interviewing in Hospital and Clinical Settings"
+                                aria-label="View Diagnostic Interviewing certificate">
+                                <img
+                                    src="certificates/photo_3_2026-12-07_22-41-41.jpg"
+                                    alt="Certificate for Principles of Diagnostic Interviewing in Hospital and Clinical Settings"
+                                    width="2560"
+                                    height="1838"
+                                    loading="lazy">
+                            </button>
+                        </figure>
+                        <figure class="certificate-card">
+                            <button
+                                type="button"
+                                class="certificate-trigger"
+                                data-cert-src="certificates/photo_4_2026-12-07_22-41-41.jpg"
+                                data-cert-alt="Certificate for Life Skills Education Training"
+                                aria-label="View Life Skills Education certificate">
+                                <img
+                                    src="certificates/photo_4_2026-12-07_22-41-41.jpg"
+                                    alt="Certificate for Life Skills Education Training"
+                                    width="2560"
+                                    height="1820"
+                                    loading="lazy">
+                            </button>
+                        </figure>
                     </div>
                 </div>
             </div>
@@ -470,13 +517,36 @@
         </div>
     </footer>
 
-    <!-- Lightbox modal for upcoming workshop certificate images -->
-    <div class="lightbox" id="certificate-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <!-- Lightbox modal for workshop certificate images -->
+    <div class="lightbox" id="certificate-lightbox" role="dialog" aria-modal="true" aria-label="Certificate preview" hidden>
         <div class="lightbox-backdrop" data-lightbox-close></div>
         <div class="lightbox-dialog">
-            <button class="lightbox-close" type="button" data-lightbox-close aria-label="Close certificate preview">&times;</button>
-            <img class="lightbox-img" id="lightbox-img" alt="">
-            <p class="lightbox-caption" id="lightbox-caption"></p>
+            <div class="lightbox-toolbar" role="toolbar" aria-label="Certificate preview controls">
+                <button class="lightbox-btn" type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M6.75 9h4.5M13.2 13.2l3.3 3.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                </button>
+                <button class="lightbox-btn lightbox-zoom-reset" type="button" data-zoom="reset" aria-label="Reset zoom" title="Reset zoom">
+                    100%
+                </button>
+                <button class="lightbox-btn" type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M9 6.75v4.5M6.75 9h4.5M13.2 13.2l3.3 3.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                </button>
+                <span class="lightbox-toolbar-sep" aria-hidden="true"></span>
+                <button class="lightbox-btn lightbox-close" type="button" data-lightbox-close aria-label="Close certificate preview" title="Close">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="lightbox-stage" id="lightbox-stage">
+                <img class="lightbox-img" id="lightbox-img" alt="">
+            </div>
         </div>
     </div>
 

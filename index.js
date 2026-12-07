@@ -164,23 +164,113 @@
 
     function initCertificateLightbox() {
         const lightbox = document.getElementById("certificate-lightbox");
+        const lightboxDialog = lightbox ? lightbox.querySelector(".lightbox-dialog") : null;
+        const lightboxStage = document.getElementById("lightbox-stage");
         const lightboxImg = document.getElementById("lightbox-img");
-        const lightboxCaption = document.getElementById("lightbox-caption");
         const certificatesGrid = document.getElementById("certificates-grid");
-        if (!lightbox || !lightboxImg || !lightboxCaption || !certificatesGrid) return;
+        if (!lightbox || !lightboxStage || !lightboxImg || !certificatesGrid) return;
+
+        const zoomInBtn = lightbox.querySelector('[data-zoom="in"]');
+        const zoomOutBtn = lightbox.querySelector('[data-zoom="out"]');
+        const zoomResetBtn = lightbox.querySelector('[data-zoom="reset"]');
+        const closeBtn = lightbox.querySelector(".lightbox-close");
+
+        const MIN_ZOOM = 1;
+        const MAX_ZOOM = 3;
+        const ZOOM_STEP = 0.5;
 
         let lastTrigger = null;
+        let zoomLevel = MIN_ZOOM;
+        let baseWidth = 0;
+        let baseHeight = 0;
+
+        const updateZoomControls = () => {
+            if (zoomOutBtn) zoomOutBtn.disabled = zoomLevel <= MIN_ZOOM;
+            if (zoomInBtn) zoomInBtn.disabled = zoomLevel >= MAX_ZOOM;
+            if (zoomResetBtn) {
+                zoomResetBtn.textContent = `${Math.round(zoomLevel * 100)}%`;
+                zoomResetBtn.disabled = zoomLevel === MIN_ZOOM;
+            }
+        };
+
+        const calculateBaseSize = () => {
+            if (!lightboxImg.naturalWidth || !lightboxImg.naturalHeight) return;
+
+            const stageStyle = window.getComputedStyle(lightboxStage);
+            const padX = parseFloat(stageStyle.paddingLeft) + parseFloat(stageStyle.paddingRight);
+            const padY = parseFloat(stageStyle.paddingTop) + parseFloat(stageStyle.paddingBottom);
+            const availWidth = Math.max(160, lightboxStage.clientWidth - padX);
+            const availHeight = Math.max(160, lightboxStage.clientHeight - padY);
+
+            const fitRatio = Math.min(
+                availWidth / lightboxImg.naturalWidth,
+                availHeight / lightboxImg.naturalHeight,
+                1
+            );
+
+            baseWidth = lightboxImg.naturalWidth * fitRatio;
+            baseHeight = lightboxImg.naturalHeight * fitRatio;
+        };
+
+        const applyZoom = (nextZoom, { preserveCenter = true } = {}) => {
+            const prevWidth = lightboxImg.offsetWidth || baseWidth;
+            const prevHeight = lightboxImg.offsetHeight || baseHeight;
+            const centerXRatio = prevWidth > 0
+                ? (lightboxStage.scrollLeft + lightboxStage.clientWidth / 2 - lightboxImg.offsetLeft) / prevWidth
+                : 0.5;
+            const centerYRatio = prevHeight > 0
+                ? (lightboxStage.scrollTop + lightboxStage.clientHeight / 2 - lightboxImg.offsetTop) / prevHeight
+                : 0.5;
+
+            zoomLevel = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, nextZoom));
+
+            if (baseWidth > 0 && baseHeight > 0) {
+                const newWidth = Math.round(baseWidth * zoomLevel);
+                const newHeight = Math.round(baseHeight * zoomLevel);
+                lightboxImg.style.width = `${newWidth}px`;
+                lightboxImg.style.height = `${newHeight}px`;
+
+                if (preserveCenter && zoomLevel > MIN_ZOOM) {
+                    lightboxStage.scrollLeft = Math.max(
+                        0,
+                        lightboxImg.offsetLeft + centerXRatio * newWidth - lightboxStage.clientWidth / 2
+                    );
+                    lightboxStage.scrollTop = Math.max(
+                        0,
+                        lightboxImg.offsetTop + centerYRatio * newHeight - lightboxStage.clientHeight / 2
+                    );
+                } else if (zoomLevel === MIN_ZOOM) {
+                    lightboxStage.scrollTop = 0;
+                    lightboxStage.scrollLeft = 0;
+                }
+            }
+
+            updateZoomControls();
+        };
 
         const closeLightbox = () => {
             lightbox.hidden = true;
+            document.body.classList.remove("lightbox-open");
             lightboxImg.removeAttribute("src");
             lightboxImg.alt = "";
-            lightboxCaption.textContent = "";
+            lightboxImg.style.width = "";
+            lightboxImg.style.height = "";
+            baseWidth = 0;
+            baseHeight = 0;
+            zoomLevel = MIN_ZOOM;
+            updateZoomControls();
+
             if (lastTrigger) {
                 lastTrigger.focus();
                 lastTrigger = null;
             }
         };
+
+        lightboxImg.addEventListener("load", () => {
+            if (lightbox.hidden) return;
+            calculateBaseSize();
+            applyZoom(MIN_ZOOM, { preserveCenter: false });
+        });
 
         certificatesGrid.addEventListener("click", (event) => {
             const trigger = event.target.closest("[data-cert-src]");
@@ -188,25 +278,78 @@
 
             lastTrigger = trigger;
             const src = trigger.getAttribute("data-cert-src") || "";
-            const title = trigger.getAttribute("data-cert-title") || "Workshop Certificate";
-            lightboxImg.src = src;
-            lightboxImg.alt = title;
-            lightboxCaption.textContent = title;
-            lightbox.hidden = false;
+            const alt = trigger.getAttribute("data-cert-alt") || "Workshop Certificate";
 
-            const closeBtn = lightbox.querySelector(".lightbox-close");
+            zoomLevel = MIN_ZOOM;
+            baseWidth = 0;
+            baseHeight = 0;
+            lightboxImg.style.width = "";
+            lightboxImg.style.height = "";
+            lightboxImg.alt = alt;
+            lightbox.hidden = false;
+            document.body.classList.add("lightbox-open");
+            updateZoomControls();
+
+            lightboxImg.src = src;
+            if (lightboxImg.complete && lightboxImg.naturalWidth > 0) {
+                calculateBaseSize();
+                applyZoom(MIN_ZOOM, { preserveCenter: false });
+            }
+
             if (closeBtn) closeBtn.focus();
         });
 
+        if (zoomInBtn) {
+            zoomInBtn.addEventListener("click", () => applyZoom(zoomLevel + ZOOM_STEP));
+        }
+
+        if (zoomOutBtn) {
+            zoomOutBtn.addEventListener("click", () => applyZoom(zoomLevel - ZOOM_STEP));
+        }
+
+        if (zoomResetBtn) {
+            zoomResetBtn.addEventListener("click", () => applyZoom(MIN_ZOOM, { preserveCenter: false }));
+        }
+
         lightbox.addEventListener("click", (event) => {
-            if (event.target.hasAttribute("data-lightbox-close")) {
+            if (event.target === lightboxDialog) {
+                closeLightbox();
+                return;
+            }
+
+            if (event.target === lightboxStage) {
+                // Ignore clicks on the stage scrollbars when zoomed in.
+                const rect = lightboxStage.getBoundingClientRect();
+                const inScrollableViewport =
+                    event.clientX <= rect.left + lightboxStage.clientWidth &&
+                    event.clientY <= rect.top + lightboxStage.clientHeight;
+                if (inScrollableViewport) {
+                    closeLightbox();
+                }
+                return;
+            }
+
+            if (event.target.closest("[data-lightbox-close]")) {
                 closeLightbox();
             }
         });
 
+        window.addEventListener("resize", () => {
+            if (lightbox.hidden) return;
+            calculateBaseSize();
+            applyZoom(zoomLevel, { preserveCenter: false });
+        });
+
         document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && !lightbox.hidden) {
+            if (lightbox.hidden) return;
+            if (event.key === "Escape") {
                 closeLightbox();
+            } else if (event.key === "+" || event.key === "=") {
+                applyZoom(zoomLevel + ZOOM_STEP);
+            } else if (event.key === "-") {
+                applyZoom(zoomLevel - ZOOM_STEP);
+            } else if (event.key === "0") {
+                applyZoom(MIN_ZOOM, { preserveCenter: false });
             }
         });
     }

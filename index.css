@@ -818,7 +818,7 @@ a {
     line-height: 1.6;
 }
 
-/* Future Workshop Certificates Gallery (ready for later use) */
+/* Workshop Certificates Gallery */
 .certificates-block {
     margin-top: 2.5rem;
     padding-top: 2rem;
@@ -827,7 +827,7 @@ a {
 
 .certificates-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.15rem;
 }
 
@@ -837,35 +837,34 @@ a {
     border-radius: var(--radius-md);
     overflow: hidden;
     box-shadow: var(--shadow-sm);
-    transition: transform var(--transition), box-shadow var(--transition);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
 
 .certificate-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
 }
 
 .certificate-trigger {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    padding: 0;
+    aspect-ratio: 1 / 1;
+    padding: 0.75rem;
     border: none;
     background: var(--bg-alt);
-    cursor: pointer;
+    cursor: zoom-in;
 }
 
 .certificate-trigger img {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-}
-
-.certificate-card figcaption {
-    padding: 0.75rem 0.9rem;
-    font-size: 0.86rem;
-    font-weight: 500;
-    color: var(--text-primary);
+    height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+    filter: drop-shadow(0 2px 6px rgba(28, 35, 43, 0.08));
 }
 
 /* Referees & Contact Bar */
@@ -955,7 +954,11 @@ a {
     color: var(--accent);
 }
 
-/* Lightbox Modal (for future certificate previews) */
+/* Lightbox Modal (for workshop certificate previews) */
+body.lightbox-open {
+    overflow: hidden;
+}
+
 .lightbox[hidden] {
     display: none;
 }
@@ -964,56 +967,107 @@ a {
     position: fixed;
     inset: 0;
     z-index: 300;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.5rem;
 }
 
 .lightbox-backdrop {
     position: absolute;
     inset: 0;
-    background-color: rgba(20, 26, 32, 0.76);
+    background-color: rgba(18, 24, 30, 0.56);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
 }
 
 .lightbox-dialog {
     position: relative;
     z-index: 1;
-    max-width: min(860px, 100%);
-    max-height: 90vh;
-    background-color: var(--bg-surface);
-    border-radius: var(--radius-md);
-    padding: 1rem;
-    box-shadow: var(--shadow-md);
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
 }
 
-.lightbox-close {
-    align-self: flex-end;
-    width: 34px;
-    height: 34px;
+.lightbox-toolbar {
+    align-self: center;
+    margin-top: 1rem;
+    padding: 0.35rem 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    background-color: var(--bg-surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--bg-page);
+    border-radius: 999px;
+    box-shadow: var(--shadow-md);
+}
+
+.lightbox-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 0.45rem;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
     color: var(--text-primary);
-    font-size: 1.35rem;
-    line-height: 1;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
     cursor: pointer;
+    transition: background-color var(--transition), color var(--transition), opacity var(--transition);
+}
+
+.lightbox-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.lightbox-btn:hover:not(:disabled) {
+    background-color: var(--accent-tint);
+    color: var(--accent);
+}
+
+.lightbox-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+}
+
+.lightbox-zoom-reset {
+    min-width: 52px;
+    font-variant-numeric: tabular-nums;
+}
+
+.lightbox-toolbar-sep {
+    width: 1px;
+    height: 18px;
+    margin-inline: 0.2rem;
+    background-color: var(--border);
+}
+
+.lightbox-close:hover:not(:disabled) {
+    background-color: var(--bg-alt);
+    color: var(--text-primary);
+}
+
+.lightbox-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    padding: 1rem 1.5rem 1.5rem;
+    cursor: zoom-out;
 }
 
 .lightbox-img {
-    max-height: calc(90vh - 110px);
-    width: auto;
-    object-fit: contain;
+    display: block;
+    margin: auto;
+    max-width: none;
+    flex-shrink: 0;
+    background-color: var(--bg-surface);
     border-radius: var(--radius-sm);
-}
-
-.lightbox-caption {
-    font-size: 0.92rem;
-    color: var(--text-secondary);
-    text-align: center;
+    box-shadow: var(--shadow-md);
+    cursor: default;
 }
 
 /* Progressive Scroll Reveal (only active when JS adds .js-ready) */
@@ -1047,6 +1101,10 @@ a {
     .honors-grid,
     .referees-grid {
         grid-template-columns: 1fr;
+    }
+
+    .certificates-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .timeline-item {
@@ -1105,6 +1163,24 @@ a {
         margin-left: 0;
         margin-top: 0.25rem;
     }
+
+    .certificates-grid {
+        gap: 0.85rem;
+    }
+
+    .certificate-trigger {
+        padding: 0.55rem;
+    }
+
+    .lightbox-stage {
+        padding: 0.75rem 1rem 1rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .certificates-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1133,7 +1209,8 @@ a {
     .toefl-action,
     .contact-bar-actions,
     .site-footer,
-    .abstract-toggle {
+    .abstract-toggle,
+    .lightbox {
         display: none !important;
     }
 
