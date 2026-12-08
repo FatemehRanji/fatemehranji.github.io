@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /*.pdf$
+Disallow: /certificates/
+
+Sitemap: https://fatemehranji.github.io/sitemap.xml
